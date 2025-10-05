@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Video, Activity, Newspaper, Shield, BookOpen, Menu, FileText } from "lucide-react"
+import { Video, Activity, Newspaper, Shield, BookOpen, Menu, FileText, MessageCircle } from "lucide-react"
 import { useState } from "react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 
@@ -15,6 +15,7 @@ const navigation = [
   { name: "Insurance", href: "/insurance", icon: Shield },
   { name: "Guidance", href: "/guidance", icon: BookOpen },
   { name: "Video Call", href: "/video-call", icon: Video },
+  { name: "Chatbot", href: "/chatbot", icon: MessageCircle },
 ]
 
 export function Header() {

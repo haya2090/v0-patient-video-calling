@@ -1,26 +1,33 @@
 "use client"
 
 import type React from "react"
-
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { MessageCircle, X, Send, Loader2, Paperclip, FileText, ImageIcon } from "lucide-react"
-import { useChat } from "ai/react"
+import { MessageCircle, X, Send, Loader2, Paperclip, FileText, ImageIcon } from "@/components/icons"
+
+type Message = {
+  id: string
+  role: "user" | "assistant"
+  content: string
+}
 
 export function PatientChatbot() {
   const [isOpen, setIsOpen] = useState(false)
+  const [messages, setMessages] = useState<Message[]>([])
+  const [input, setInput] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
   const [attachedFiles, setAttachedFiles] = useState<File[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
-  const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
-    api: "/api/chat",
-    body: {
-      files: attachedFiles.map((f) => ({ name: f.name, type: f.type, size: f.size })),
-    },
-  })
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [messages])
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
@@ -31,33 +38,79 @@ export function PatientChatbot() {
     setAttachedFiles((prev) => prev.filter((_, i) => i !== index))
   }
 
+  const getResponse = (userMessage: string, files: File[]): string => {
+    const lowerMessage = userMessage.toLowerCase()
+
+    // Report analysis
+    if (files.length > 0) {
+      return `I can see you've uploaded ${files.length} file(s): ${files.map((f) => f.name).join(", ")}.\n\nFor detailed medical report analysis, please consult with your healthcare provider. I can help you:\n\n• Find specialists in Mumbai\n• Book appointments through our platform\n• Understand general health information\n• Navigate our disease detection tools\n\nWould you like me to recommend hospitals or specialists in Mumbai?`
+    }
+
+    // Disease detection
+    if (lowerMessage.includes("disease") || lowerMessage.includes("detect") || lowerMessage.includes("symptom")) {
+      return "You can use our Disease Detection feature to analyze symptoms and get insights. Visit the 'Disease Detection' page from the menu. After analysis, I can recommend top hospitals and specialists in Mumbai based on your needs."
+    }
+
+    // Hospital recommendations
+    if (lowerMessage.includes("hospital") || lowerMessage.includes("doctor") || lowerMessage.includes("specialist")) {
+      return "Here are some top hospitals in Mumbai:\n\n• Lilavati Hospital (Multi-specialty, Bandra)\n• Kokilaben Dhirubhai Ambani Hospital (Andheri)\n• Breach Candy Hospital (South Mumbai)\n• Hinduja Hospital (Mahim)\n• Jaslok Hospital (South Mumbai)\n• Nanavati Hospital (Vile Parle)\n\nWould you like more information about any specific hospital or specialty?"
+    }
+
+    // Video call
+    if (lowerMessage.includes("video") || lowerMessage.includes("call") || lowerMessage.includes("connect")) {
+      return "You can connect with other patients through our Video Call feature. Visit the 'Video Call' page to see available patients and start a conversation. It's a great way to share experiences and support each other!"
+    }
+
+    // Reports
+    if (lowerMessage.includes("report") || lowerMessage.includes("upload")) {
+      return "You can upload and manage your medical reports in the 'Reports' section. This helps you keep all your health documents organized in one place. You can also share them with healthcare providers during consultations."
+    }
+
+    // Insurance
+    if (lowerMessage.includes("insurance") || lowerMessage.includes("coverage")) {
+      return "Check out our Insurance section to explore health insurance options, understand your coverage, and find plans that suit your needs. We provide information about various insurance providers and their offerings."
+    }
+
+    // General greeting
+    if (
+      lowerMessage.includes("hello") ||
+      lowerMessage.includes("hi") ||
+      lowerMessage.includes("hey") ||
+      lowerMessage.includes("help")
+    ) {
+      return "Hello! I'm your patient assistant. I can help you with:\n\n• Disease detection and symptom analysis\n• Finding hospitals and doctors in Mumbai\n• Uploading and managing medical reports\n• Connecting with other patients via video\n• Health news and guidance\n• Insurance information\n\nWhat would you like to know more about?"
+    }
+
+    // Default response
+    return "I'm here to help you navigate our healthcare platform. You can ask me about:\n\n• Disease detection\n• Hospital recommendations in Mumbai\n• Uploading reports\n• Video consultations\n• Health insurance\n• General health guidance\n\nHow can I assist you today?"
+  }
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim() && attachedFiles.length === 0) return
 
-    // Convert files to base64 for sending
-    const filePromises = attachedFiles.map((file) => {
-      return new Promise<{ name: string; type: string; data: string }>((resolve) => {
-        const reader = new FileReader()
-        reader.onloadend = () => {
-          resolve({
-            name: file.name,
-            type: file.type,
-            data: reader.result as string,
-          })
-        }
-        reader.readAsDataURL(file)
-      })
-    })
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      role: "user",
+      content: input || `Uploaded ${attachedFiles.length} file(s)`,
+    }
 
-    const filesData = await Promise.all(filePromises)
+    setMessages((prev) => [...prev, userMessage])
+    setInput("")
+    setIsLoading(true)
 
-    // Submit with files
-    await handleSubmit(e, {
-      data: { files: filesData },
-    })
-
-    setAttachedFiles([])
+    // Simulate processing delay
+    setTimeout(() => {
+      const response = getResponse(input, attachedFiles)
+      const assistantMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: response,
+      }
+      setMessages((prev) => [...prev, assistantMessage])
+      setIsLoading(false)
+      setAttachedFiles([])
+    }, 1000)
   }
 
   return (
@@ -97,7 +150,7 @@ export function PatientChatbot() {
           </div>
 
           {/* Messages */}
-          <ScrollArea className="flex-1 p-4">
+          <ScrollArea className="flex-1 p-4" ref={scrollRef}>
             <div className="space-y-4">
               {messages.length === 0 && (
                 <div className="text-center text-muted-foreground py-8">
@@ -127,6 +180,7 @@ export function PatientChatbot() {
             </div>
           </ScrollArea>
 
+          {/* Attached Files */}
           {attachedFiles.length > 0 && (
             <div className="px-4 py-2 border-t bg-muted/50">
               <div className="flex flex-wrap gap-2">
@@ -147,6 +201,7 @@ export function PatientChatbot() {
             </div>
           )}
 
+          {/* Input Form */}
           <form onSubmit={onSubmit} className="p-4 border-t">
             <div className="flex gap-2">
               <input
@@ -168,7 +223,7 @@ export function PatientChatbot() {
               </Button>
               <Input
                 value={input}
-                onChange={handleInputChange}
+                onChange={(e) => setInput(e.target.value)}
                 placeholder="Type or upload report..."
                 className="flex-1"
                 disabled={isLoading}

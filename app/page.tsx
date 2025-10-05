@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Activity, TrendingUp, Users, Video, ArrowRight, FileText } from "lucide-react"
+import { Activity, TrendingUp, Users, Video, ArrowRight, FileText } from "@/components/icons"
 import Link from "next/link"
 
 export default function Dashboard() {

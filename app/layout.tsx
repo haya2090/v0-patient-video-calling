@@ -3,8 +3,6 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Suspense } from "react"
 import "./globals.css"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import { PatientChatbot } from "@/components/patient-chatbot"
 
 const geistSans = Geist({
@@ -32,11 +30,9 @@ export default function RootLayout({
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body>
         <div className="min-h-screen flex flex-col bg-background">
-          <Header />
           <main className="flex-1">
             <Suspense fallback={null}>{children}</Suspense>
           </main>
-          <Footer />
           <PatientChatbot />
         </div>
       </body>
