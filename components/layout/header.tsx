@@ -3,13 +3,14 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Video, Activity, Newspaper, Shield, BookOpen, Menu } from "lucide-react"
+import { Video, Activity, Newspaper, Shield, BookOpen, Menu, FileText } from "lucide-react"
 import { useState } from "react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Activity },
   { name: "Disease Detection", href: "/detect", icon: Activity },
+  { name: "Reports", href: "/reports", icon: FileText },
   { name: "Health News", href: "/news", icon: Newspaper },
   { name: "Insurance", href: "/insurance", icon: Shield },
   { name: "Guidance", href: "/guidance", icon: BookOpen },

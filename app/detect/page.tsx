@@ -1,11 +1,55 @@
+"use client"
+
+import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Activity, Upload, Brain } from "lucide-react"
+import { Activity, Upload, Brain, Loader2 } from "lucide-react"
+import { HospitalRecommendations } from "@/components/hospital-recommendations"
+import { getHospitalsBySpecialty, getDoctorsBySpecialty } from "@/lib/mumbai-healthcare"
 
 export default function DiseaseDetection() {
+  const [symptoms, setSymptoms] = useState("")
+  const [duration, setDuration] = useState("")
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [analysisResult, setAnalysisResult] = useState<{
+    condition: string
+    specialty: string
+  } | null>(null)
+
+  const handleAnalyzeSymptoms = async () => {
+    if (!symptoms.trim()) return
+
+    setIsAnalyzing(true)
+
+    // Simulate AI analysis (in production, this would call an AI API)
+    await new Promise((resolve) => setTimeout(resolve, 2000))
+
+    // Simple keyword matching for demo (in production, use proper AI)
+    let detectedCondition = "General Health Concern"
+    let specialty = "General Medicine"
+
+    const symptomsLower = symptoms.toLowerCase()
+    if (symptomsLower.includes("chest pain") || symptomsLower.includes("heart")) {
+      detectedCondition = "Possible Cardiac Issue"
+      specialty = "Cardiology"
+    } else if (symptomsLower.includes("headache") || symptomsLower.includes("migraine")) {
+      detectedCondition = "Neurological Symptoms"
+      specialty = "Neurology"
+    } else if (symptomsLower.includes("stomach") || symptomsLower.includes("digestive")) {
+      detectedCondition = "Digestive System Concern"
+      specialty = "Gastroenterology"
+    } else if (symptomsLower.includes("joint") || symptomsLower.includes("bone")) {
+      detectedCondition = "Musculoskeletal Issue"
+      specialty = "Orthopedics"
+    }
+
+    setAnalysisResult({ condition: detectedCondition, specialty })
+    setIsAnalyzing(false)
+  }
+
   return (
     <div className="container py-8 space-y-8">
       <section className="space-y-4">
@@ -15,7 +59,9 @@ export default function DiseaseDetection() {
           </div>
           <div>
             <h1 className="text-3xl font-bold">Disease Detection</h1>
-            <p className="text-muted-foreground">AI-powered health condition analysis</p>
+            <p className="text-muted-foreground">
+              AI-powered health condition analysis with Mumbai hospital recommendations
+            </p>
           </div>
         </div>
       </section>
@@ -29,15 +75,35 @@ export default function DiseaseDetection() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="symptoms">Symptoms</Label>
-              <Textarea id="symptoms" placeholder="Describe your symptoms in detail..." rows={6} />
+              <Textarea
+                id="symptoms"
+                placeholder="Describe your symptoms in detail..."
+                rows={6}
+                value={symptoms}
+                onChange={(e) => setSymptoms(e.target.value)}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="duration">Duration</Label>
-              <Input id="duration" placeholder="How long have you had these symptoms?" />
+              <Input
+                id="duration"
+                placeholder="How long have you had these symptoms?"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+              />
             </div>
-            <Button className="w-full">
-              <Activity className="w-4 h-4 mr-2" />
-              Analyze Symptoms
+            <Button className="w-full" onClick={handleAnalyzeSymptoms} disabled={isAnalyzing || !symptoms.trim()}>
+              {isAnalyzing ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Analyzing...
+                </>
+              ) : (
+                <>
+                  <Activity className="w-4 h-4 mr-2" />
+                  Analyze Symptoms
+                </>
+              )}
             </Button>
           </CardContent>
         </Card>
@@ -62,6 +128,14 @@ export default function DiseaseDetection() {
           </CardContent>
         </Card>
       </div>
+
+      {analysisResult && (
+        <HospitalRecommendations
+          hospitals={getHospitalsBySpecialty(analysisResult.specialty)}
+          doctors={getDoctorsBySpecialty(analysisResult.specialty)}
+          detectedCondition={analysisResult.condition}
+        />
+      )}
 
       <Card>
         <CardHeader>

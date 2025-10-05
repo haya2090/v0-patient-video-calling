@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Activity, TrendingUp, Users, Video, ArrowRight } from "lucide-react"
+import { Activity, TrendingUp, Users, Video, ArrowRight, FileText } from "lucide-react"
 import Link from "next/link"
 
 export default function Dashboard() {
@@ -53,7 +53,7 @@ export default function Dashboard() {
       {/* Quick Actions */}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <Activity className="w-10 h-10 text-primary mb-2" />
@@ -64,6 +64,22 @@ export default function Dashboard() {
               <Link href="/detect">
                 <Button className="w-full">
                   Get Started
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <FileText className="w-10 h-10 text-primary mb-2" />
+              <CardTitle>Medical Reports</CardTitle>
+              <CardDescription>Upload and manage your medical documents and test results</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link href="/reports">
+                <Button className="w-full">
+                  View Reports
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
